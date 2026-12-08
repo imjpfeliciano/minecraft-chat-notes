@@ -25,6 +25,8 @@ jobs:
             task: :versions:fabric-26.2:build
           - module: fabric-26.3
             task: :versions:fabric-26.3:build
+          - module: fabric-26.4
+            task: :versions:fabric-26.4:build
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
