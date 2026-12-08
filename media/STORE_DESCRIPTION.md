@@ -6,17 +6,17 @@ Copy-paste for Modrinth, CurseForge, GitHub About, etc. Keep the logo (`chat-not
 
 ## Short summary (one line)
 
-Personal library of chat snippets for Fabric — save `&`-coloured messages, copy them, or drop them into chat without auto-sending. Supports Minecraft 1.21.11, 26.1, 26.2, and 26.3.
+Personal library of chat snippets for Fabric — save `&`-coloured messages, copy them, or drop them into chat without auto-sending. Supports Minecraft 1.21.11, 26.1, 26.2, 26.3, and 26.4.
 
 ## Short summary (Spanish)
 
-Biblioteca personal de mensajes de chat para Fabric — guarda textos con códigos `&`, cópialos o ábreelos en el chat sin enviarlos solos. Compatible con Minecraft 1.21.11, 26.1, 26.2 y 26.3.
+Biblioteca personal de mensajes de chat para Fabric — guarda textos con códigos `&`, cópialos o ábreelos en el chat sin enviarlos solos. Compatible con Minecraft 1.21.11, 26.1, 26.2, 26.3 y 26.4.
 
 ---
 
 ## Full description (English)
 
-**Chat Notes** is a **client-only** Fabric mod for Minecraft **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, and **26.3**.
+**Chat Notes** is a **client-only** Fabric mod for Minecraft **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, **26.3**, and **26.4**.
 
 Download the jar that matches your game version. One jar does not cover every version.
 
@@ -57,12 +57,13 @@ Install the jar built for your Minecraft version, plus Fabric Loader and Fabric 
 | 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.2.0.jar` |
 | 26.2 | `ChatNotes-Fabric-mc26.2-v0.2.0.jar` |
 | 26.3 | `ChatNotes-Fabric-mc26.3-v0.2.0.jar` |
+| 26.4 | `ChatNotes-Fabric-mc26.4-v0.2.0.jar` |
 
 ---
 
 ## Descripción completa (Español)
 
-**Chat Notes** es un mod de Fabric **solo cliente** para Minecraft **1.21.11**, **26.1** (incluye 26.1.1 y 26.1.2), **26.2** y **26.3**.
+**Chat Notes** es un mod de Fabric **solo cliente** para Minecraft **1.21.11**, **26.1** (incluye 26.1.1 y 26.1.2), **26.2**, **26.3** y **26.4**.
 
 Descarga el jar que corresponda a tu versión del juego. Un solo jar no cubre todas las versiones.
 
@@ -98,3 +99,4 @@ Instala el jar de tu versión de Minecraft, más Fabric Loader y Fabric API:
 | 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.2.0.jar` |
 | 26.2 | `ChatNotes-Fabric-mc26.2-v0.2.0.jar` |
 | 26.3 | `ChatNotes-Fabric-mc26.3-v0.2.0.jar` |
+| 26.4 | `ChatNotes-Fabric-mc26.4-v0.2.0.jar` |
