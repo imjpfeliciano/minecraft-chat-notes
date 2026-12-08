@@ -53,12 +53,12 @@ Install the jar built for your Minecraft version, plus Fabric Loader and Fabric 
 
 | Minecraft | Jar |
 | --- | --- |
-| 1.21.8 | `ChatNotes-Fabric-mc1.21.8-v0.2.0.jar` |
-| 1.21.11 | `ChatNotes-Fabric-mc1.21.11-v0.2.0.jar` |
-| 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.2.0.jar` |
-| 26.2 | `ChatNotes-Fabric-mc26.2-v0.2.0.jar` |
-| 26.3 | `ChatNotes-Fabric-mc26.3-v0.2.0.jar` |
-| 26.4 | `ChatNotes-Fabric-mc26.4-v0.2.0.jar` |
+| 1.21.8 | `ChatNotes-Fabric-mc1.21.8-v0.3.0.jar` |
+| 1.21.11 | `ChatNotes-Fabric-mc1.21.11-v0.3.0.jar` |
+| 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.3.0.jar` |
+| 26.2 | `ChatNotes-Fabric-mc26.2-v0.3.0.jar` |
+| 26.3 | `ChatNotes-Fabric-mc26.3-v0.3.0.jar` |
+| 26.4 | `ChatNotes-Fabric-mc26.4-v0.3.0.jar` |
 
 ---
 
@@ -96,9 +96,9 @@ Instala el jar de tu versión de Minecraft, más Fabric Loader y Fabric API:
 
 | Minecraft | Jar |
 | --- | --- |
-| 1.21.8 | `ChatNotes-Fabric-mc1.21.8-v0.2.0.jar` |
-| 1.21.11 | `ChatNotes-Fabric-mc1.21.11-v0.2.0.jar` |
-| 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.2.0.jar` |
-| 26.2 | `ChatNotes-Fabric-mc26.2-v0.2.0.jar` |
-| 26.3 | `ChatNotes-Fabric-mc26.3-v0.2.0.jar` |
-| 26.4 | `ChatNotes-Fabric-mc26.4-v0.2.0.jar` |
+| 1.21.8 | `ChatNotes-Fabric-mc1.21.8-v0.3.0.jar` |
+| 1.21.11 | `ChatNotes-Fabric-mc1.21.11-v0.3.0.jar` |
+| 26.1, 26.1.1, 26.1.2 | `ChatNotes-Fabric-mc26.1-v0.3.0.jar` |
+| 26.2 | `ChatNotes-Fabric-mc26.2-v0.3.0.jar` |
+| 26.3 | `ChatNotes-Fabric-mc26.3-v0.3.0.jar` |
+| 26.4 | `ChatNotes-Fabric-mc26.4-v0.3.0.jar` |
