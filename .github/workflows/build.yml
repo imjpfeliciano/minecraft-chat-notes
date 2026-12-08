@@ -1,11 +1,29 @@
-# Build every supported version on pull requests and pushes.
+# Build every supported version on pull requests, and on main after a merge.
 # The Gradle daemon is Java 25 for every job: configuring the 26.x modules applies
 # Loom 1.19, which refuses to resolve on a Java 21 daemon. Every job installs
 # both 21 and 25, because the root build configures every module.
 # fail-fast cancels the remaining jobs in this matrix when any one of them fails.
+#
+# Three settings below exist to keep Maven Central from answering with 429. Every
+# job configures the root build, including the included 1.21.11 build, so even
+# :core:test resolves the Loom plugin classpath over the network.
+# - push is limited to main. `on: [pull_request, push]` built every PR commit
+#   twice, as one push run and one pull_request run seconds apart, which doubled
+#   the requests for no extra coverage.
+# - concurrency cancels a superseded run when a branch is pushed again.
+# - max-parallel caps how much of the matrix resolves at the same moment.
 
 name: build
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# One in-flight run per ref. A new push cancels the previous run instead of
+# competing with it for Maven Central.
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -13,6 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: true
+      max-parallel: 3
       matrix:
         include:
           - module: core
