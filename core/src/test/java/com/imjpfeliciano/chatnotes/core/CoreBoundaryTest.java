@@ -22,6 +22,11 @@ class CoreBoundaryTest {
     }
 
     @Test
+    void mc1218DoesNotNameALoader() throws IOException {
+        assertNoImports(Path.of("../shared/mc1218/src/main/java"), "net.fabricmc", "net.neoforged");
+    }
+
+    @Test
     void mc121DoesNotNameALoader() throws IOException {
         assertNoImports(Path.of("../shared/mc121/src/main/java"), "net.fabricmc", "net.neoforged");
     }
