@@ -14,6 +14,7 @@ Supported clients, one jar each:
 
 | Minecraft | Module | Jar name pattern |
 | --- | --- | --- |
+| **1.21.8** | `versions/fabric-1.21.8` (included build) | `ChatNotes-Fabric-mc1.21.8-v<mod_version>.jar` |
 | **1.21.11** (played most) | `versions/fabric-1.21.11` (included build) | `ChatNotes-Fabric-mc1.21.11-v<mod_version>.jar` |
 | **26.1**, including 26.1.1 and 26.1.2 | `versions/fabric-26.1` | `ChatNotes-Fabric-mc26.1-v<mod_version>.jar` |
 | **26.2** | `versions/fabric-26.2` | `ChatNotes-Fabric-mc26.2-v<mod_version>.jar` |
@@ -119,6 +120,7 @@ UI follows Options → Language. Note titles and messages are never translated.
 
 The files are copied, not shared. A new string has to be added in all three languages in every version module:
 
+- `versions/fabric-1.21.8/src/main/resources/assets/chatnotes/lang/`
 - `versions/fabric-1.21.11/src/main/resources/assets/chatnotes/lang/`
 - `versions/fabric-26.1/src/main/resources/assets/chatnotes/lang/`
 - `versions/fabric-26.2/src/main/resources/assets/chatnotes/lang/`
@@ -140,6 +142,10 @@ core/src/main/java/.../core/
   platform/   ClipboardAccess, ConfigPaths, ModLog
 core/src/test/   unit tests, including FormattedDocumentTest and CoreBoundaryTest
 
+shared/mc1218/         the same screens for 1.21.8. No Fabric imports.
+  ui/                  same abstract screens, written against the pre-1.21.9 input API
+  mc/                  the same painter and platform types as shared/mc121
+
 shared/mc121/          abstract screens + GuiGraphics painter. No Fabric imports.
   ui/                  AbstractNotesScreen, AbstractNoteEditScreen, AbstractGroupsScreen,
                        AbstractGroupEditScreen, AbstractGroupDeleteScreen,
@@ -151,13 +157,17 @@ shared/mc26/           same screens for 26.1 through 26.4. No Fabric imports.
   ui/                  same abstract screens, plus ClipboardPreedit
   mc/                  ExtractorPainter (GuiGraphicsExtractor), and the same platform types
 
+shared/fabric1218/     Fabric glue for 1.21.8 only; the key category is still a string
+  fabric/              FabricChatNotes, KeyBindings, FabricConfigPaths, Slf4jModLog
+
 shared/fabric121/      Fabric glue for 1.21.11 only
   fabric/              FabricChatNotes, KeyBindings, FabricConfigPaths, Slf4jModLog
 
 shared/fabric26/       Fabric glue shared by 26.1 through 26.4
   fabric/              FabricChatNotes, KeyBindings, FabricConfigPaths, Slf4jModLog
 
-versions/fabric-1.21.11/   thin screens, ChatNotesClient, lang, icon, access widener
+versions/fabric-1.21.8/    thin screens, ChatNotesClient, lang, icon, access widener
+versions/fabric-1.21.11/   same, with the two-argument ChatScreen
 versions/fabric-26.1/      same, openScreen is minecraft.setScreen
 versions/fabric-26.2/      same, openScreen is minecraft.gui.setScreen
 versions/fabric-26.3/      same screen calls as 26.2
@@ -166,12 +176,12 @@ versions/fabric-26.4/      same screen calls as 26.3, with its own render entry 
 
 Each version module adds `core/` and the matching `shared/` trees as extra `sourceSets.main.java.srcDirs` and compiles them again against its own Minecraft. Nothing publishes the core jar. `:core` exists so tests run without Loom. No version module depends on the core jar.
 
-`shared/mc121` and `shared/mc26` must not import `net.fabricmc` or `net.neoforged`. `CoreBoundaryTest` fails the build if they do.
+`shared/mc1218`, `shared/mc121`, and `shared/mc26` must not import `net.fabricmc` or `net.neoforged`. `CoreBoundaryTest` fails the build if they do.
 
 Concrete screens in each version module implement two hooks and almost nothing else:
 
-- `openScreen(Screen)` — `minecraft.setScreen` on 1.21.11 and 26.1; `minecraft.gui.setScreen` on 26.2, 26.3, and 26.4.
-- `chatScreenWith(String)` — `new ChatScreen(text, false)` on every current version.
+- `openScreen(Screen)` — `minecraft.setScreen` on 1.21.8, 1.21.11, and 26.1; `minecraft.gui.setScreen` on 26.2, 26.3, and 26.4.
+- `chatScreenWith(String)` — `new ChatScreen(text, false)` from 1.21.11 on, and `new ChatScreen(text)` on 1.21.8, which has no draft flag.
 
 The keybind cannot call `setScreen` itself, because that method moved. `FabricChatNotes.ScreenDisplay` is the hook `ChatNotesClient` passes at startup.
 
@@ -185,13 +195,14 @@ Drawing goes through `Painter`: `text`, `centeredText`, `fill`, `outline`. 1.21 
 
 Key registration:
 
-- 1.21.11: `KeyBindingHelper`, `InputConstants.Type.KEYSYM`, default key K, category Miscellaneous.
+- 1.21.8 and 1.21.11: `KeyBindingHelper`, `InputConstants.Type.KEYSYM`, default key K, category Miscellaneous. 1.21.8 names that category `KeyMapping.CATEGORY_MISC`; the `KeyMapping.Category` enum arrives in 1.21.9.
 - 26.x: `KeyMappingHelper`, `new KeyMapping(name, InputConstants.KEY_K, KeyMapping.Category.MISC)`. That constructor selects `KEYSYM` when compiled for 26.1 or 26.2 and `KEYBOARD` for 26.3 and 26.4. Shared code must not pick the type itself.
 
 ### Toolchain
 
 Check fabricmc.net/develop before bumping any of these.
 
+- Minecraft 1.21.8 — Fabric Loader 0.17.2, Fabric API 0.136.1+1.21.8, Loom 1.14-SNAPSHOT, Java 21, official Mojang mappings. Also an included build, for the same Loom reason as 1.21.11.
 - Minecraft 1.21.11 — Fabric Loader 0.18.2, Fabric API 0.139.4+1.21.11, Loom 1.14-SNAPSHOT, Java 21, official Mojang mappings. This module is an included build because `fabric-loom-remap` 1.14 cannot share a buildscript classpath with `fabric-loom` 1.19.
 - Minecraft 26.1 — Fabric Loader 0.20.1, Fabric API 0.155.3+26.1.2, Loom 1.19.7, Java 25, unobfuscated (no mappings line).
 - Minecraft 26.2 — Fabric Loader 0.20.1, Fabric API 0.161.0+26.2, Loom 1.19.7, Java 25, unobfuscated.
@@ -232,11 +243,13 @@ Keep version-independent logic in `core/`. Do not start the 26.x screen copy unt
 ```bash
 ./gradlew :core:test                      # version-independent tests, no Minecraft
 ./gradlew :fabric-1.21.11:runClient       # playtest 1.21.11
+./gradlew :fabric-1.21.8:runClient        # playtest 1.21.8
 ./gradlew :versions:fabric-26.1:runClient
 ./gradlew :versions:fabric-26.2:runClient
 ./gradlew :versions:fabric-26.3:runClient
 ./gradlew :versions:fabric-26.4:runClient
 ./gradlew :fabric-1.21.11:build
+./gradlew :fabric-1.21.8:build
 ./gradlew :versions:fabric-26.1:build
 ./gradlew :versions:fabric-26.2:build
 ./gradlew :versions:fabric-26.3:build
@@ -258,8 +271,8 @@ Jars land in `versions/<module>/build/libs/`. Dev game files land in `versions/<
 - **Groups stay single-level.** A note has one group or none.
 - **Storage stays global** for this install. A per-server library is a new product decision, not a small toggle.
 - **1.21.11 first, then copy to `shared/mc26`.** Version modules stay thin. New text and rules go in `core/` with a unit test.
-- **Both screen trees.** Finish `shared/mc121` and `shared/mc26`.
-- **Translate new strings** in `en_us`, `es_mx`, and `es_es` in all four version modules.
+- **Every screen tree.** Finish `shared/mc121`, `shared/mc26`, and `shared/mc1218`.
+- **Translate new strings** in `en_us`, `es_mx`, and `es_es` in every version module.
 - **Do not fork `shared/mc26` per version** for one API call. Add a hook on the abstract screen or on `FabricChatNotes`, and implement it in the version module.
 
 ## Out of scope unless the owner asks
@@ -270,7 +283,7 @@ Jars land in `versions/<module>/build/libs/`. Dev game files land in `versions/<
 - Nested groups, tags as a second system, or a full outliner.
 - Import from other mods' formats, unless it still lands in the current `notes.json` schema.
 - NeoForge, Quilt, or Bukkit/Paper. Fabric only. A loader port would recompile `core/` and `shared/mc26` (not `shared/fabric26`) and supply its own entrypoint, keybind, config path, logger, lang, and icon. `MinecraftClipboard` already sits on vanilla `keyboardHandler`. Do not start that work unless asked.
-- Backporting below 1.21.11.
+- Backporting below 1.21.8.
 
 ## How to judge a proposed feature
 
@@ -282,19 +295,19 @@ Answer these before recommending it. A feature that fails the first three should
 4. **One line.** Does chat text stay a single line after save?
 5. **Markup.** If it adds formatting, does it still serialize to vanilla `&` codes in colour-then-`klmno` order?
 6. **Scope of the library.** Does it keep one global file? Splitting by server or world needs an explicit yes.
-7. **Where the code goes.** Rules and text in `core/` with a test. Screens in `shared/mc121` first, then `shared/mc26`. Version modules stay thin.
-8. **Both screen trees, all three languages, all five modules** for any new UI string.
-9. **Playtest.** 1.21.11 first. Then 26.4. If the change touches mouse, keyboard, rendering, or opening a screen, also 26.1, 26.2, and 26.3, with `JAVA_HOME` unset.
+7. **Where the code goes.** Rules and text in `core/` with a test. Screens in `shared/mc121` first, then `shared/mc26`, then `shared/mc1218`. Version modules stay thin.
+8. **Every screen tree, all three languages, every version module** for any new UI string.
+9. **Playtest.** 1.21.11 first. Then 26.4. If the change touches mouse, keyboard, rendering, or opening a screen, also 26.1, 26.2, 26.3, and 1.21.8, with `JAVA_HOME` unset. 1.21.8 runs the only pre-1.21.9 input code, so an input change is unverified until it has been played there.
 
 Prefer the smallest change that finishes an existing job: finding a note, not damaging its codes, and getting it into chat. Do not add a second way to do the same action unless the current one is failing that job.
 
 ## If you add a Minecraft version
 
-Copy the newest module whose API is closest. For a 26.x version that is `versions/fabric-26.4/`. Leave `build/`, `.gradle/`, and `run/` behind.
+Copy the module whose API is closest: `versions/fabric-26.4/` for a 26.x version, `versions/fabric-1.21.11/` for 1.21.9 and later, `versions/fabric-1.21.8/` for anything older, which compiles `shared/mc1218` instead of `shared/mc121`. Leave `build/`, `.gradle/`, and `run/` behind.
 
 Change `minecraft_version`, `loader_version`, and `fabric_version` in the new module's `gradle.properties`, and `depends.minecraft` in its `fabric.mod.json` (`~26.4`, or a range such as `>=26.1 <26.2` when one jar covers patch releases).
 
-Register it with `include 'versions:<module>'` in the root `settings.gradle` and `dependsOn ':versions:<module>:build'` on `buildAll`. A 1.21.x module cannot be a subproject of this build; add it with `includeBuild`, the way `versions/fabric-1.21.11` is added, and give it its own `settings.gradle` that loads the root `gradle.properties`.
+Register it with `include 'versions:<module>'` in the root `settings.gradle` and `dependsOn ':versions:<module>:build'` on `buildAll`. A 1.21.x module cannot be a subproject of this build; add it with `includeBuild`, the way `versions/fabric-1.21.8` and `versions/fabric-1.21.11` are added, give it its own `settings.gradle` that loads the root `gradle.properties`, and add it to `buildAll` with `gradle.includedBuild('<name>').task(':build')`.
 
 Compile before launching: `./gradlew :versions:fabric-<version>:compileJava`. Fix a compile break with a hook, not a second copy of `shared/mc26`. When it should ship, add the jar to `.github/workflows/release.yml` and a row to the matrix in `.github/workflows/build.yml`.
 

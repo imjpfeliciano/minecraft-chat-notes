@@ -1,6 +1,6 @@
 # Porting Chat Notes
 
-How to add a Minecraft version, and how to add a loader. The current modules are Fabric for 1.21.11, 26.1, 26.2, 26.3, and 26.4.
+How to add a Minecraft version, and how to add a loader. The current modules are Fabric for 1.21.8, 1.21.11, 26.1, 26.2, 26.3, and 26.4.
 
 ## Add a version
 
@@ -22,7 +22,21 @@ Change these four values:
 
 Loom for the 26.x modules is `id 'net.fabricmc.fabric-loom' version '1.19.7'` written as a literal in the `plugins` block. Keep `loom_version` in the module `gradle.properties` equal to that literal, and keep every 26.x module on the same literal: they share one buildscript classpath, so they cannot hold two Loom versions. A Loom too old for the target fails at configure rather than compile. 26.4 needed 1.19.7, because 1.19.4 throws `NumberFormatException: For input string: "3-mojang"` parsing the LWJGL version Mojang ships with it.
 
-A 1.21.x module cannot be a subproject of this build: `fabric-loom-remap` 1.14 and `fabric-loom` 1.19 cannot share a buildscript classpath. Add it with `includeBuild`, the way `versions/fabric-1.21.11` is added, and give it its own `settings.gradle` that loads the root `gradle.properties`.
+A 1.21.x module cannot be a subproject of this build: `fabric-loom-remap` 1.14 and `fabric-loom` 1.19 cannot share a buildscript classpath. Add it with `includeBuild`, the way `versions/fabric-1.21.8` and `versions/fabric-1.21.11` are added, give it its own `settings.gradle` that loads the root `gradle.properties`, and add `gradle.includedBuild('<name>').task(':build')` to `buildAll`.
+
+## Which screen tree a version compiles
+
+Three trees exist, and the input API decides which one a new module uses:
+
+| Tree | Versions | Input and rows |
+|---|---|---|
+| `shared/mc1218` | 1.21.8 and earlier | `onClick(double, double)`, `keyPressed(int, int, int)`, `charTyped(char, int)`, `Entry.render(…)` with the row box |
+| `shared/mc121` | 1.21.9 through 1.21.x | `MouseButtonEvent`, `KeyEvent`, `CharacterEvent`, `Entry.renderContent(…)` |
+| `shared/mc26` | 26.x | the same events, plus the `Painted*` extractor hooks |
+
+1.21.9 is the break: it moved widget input onto event records, added the double-click flag vanilla now passes to `onClick`, gave `GuiGraphics.textHighlight` a fifth parameter, replaced the `KeyMapping` string category with `KeyMapping.Category`, and added the `ChatScreen(text, isDraft)` constructor. `shared/mc1218` carries the pre-1.21.9 shape of all five, including its own whitespace-only word selection, because `MultilineTextField.selectWordAtCursor` does not exist yet, and its own 250 ms double-click timing on list rows, because the list does not report one.
+
+A new version below 1.21.9 copies `versions/fabric-1.21.8` and compiles `shared/mc1218`. A new 1.21.9+ version copies `versions/fabric-1.21.11`.
 
 Compile the new module before launching a client:
 
@@ -50,7 +64,7 @@ When the version is meant to ship, add its jar to the expected-file list in `.gi
 
 ## Add a loader
 
-No NeoForge or Forge module exists yet. `shared/mc26` is ready for one: `CoreBoundaryTest` fails if that tree, or `shared/mc121`, contains `net.fabricmc` or `net.neoforged` anywhere in a source file. A loader module recompiles `core/` and `shared/mc26/` as extra source directories. It does not depend on the core jar, and it does not compile `shared/fabric26`.
+No NeoForge or Forge module exists yet. `shared/mc26` is ready for one: `CoreBoundaryTest` fails if that tree, or `shared/mc121`, or `shared/mc1218`, contains `net.fabricmc` or `net.neoforged` anywhere in a source file. A loader module recompiles `core/` and `shared/mc26/` as extra source directories. It does not depend on the core jar, and it does not compile `shared/fabric26`.
 
 `versions/neoforge-26.3` would supply only the loader-specific pieces. Everything else is already shared.
 
