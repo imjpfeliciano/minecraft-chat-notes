@@ -1,19 +1,23 @@
 ---
-description: Minecraft 26.x client API traps for screens, mouse, keyboard, and access wideners. A 26.2 client does not prove 26.3 input.
+description: Minecraft 26.x client API traps for screens, mouse, keyboard, rendering, and access wideners. A 26.3 client does not prove 26.4 input or rendering.
 globs: shared/mc26/**/*.java,versions/fabric-26*/**
 alwaysApply: false
 ---
 
 # 26.x client API
 
-`shared/mc26` is one source tree compiled by 26.1, 26.2, and 26.3. Input is not the same on all three. Playtest each client when a change touches mouse, keyboard, or opening a screen. `unset JAVA_HOME` before Gradle so the daemon is Java 25.
+`shared/mc26` is one source tree compiled by 26.1, 26.2, 26.3, and 26.4. Input and rendering are not the same on all four. Playtest each client when a change touches mouse, keyboard, rendering, or opening a screen. `unset JAVA_HOME` before Gradle so the daemon is Java 25.
+
+Loom is pinned to `1.19.7` in every 26.x `plugins` block. They share one buildscript classpath, so they cannot hold two versions. 1.19.4 cannot configure 26.4 at all: it throws `NumberFormatException: For input string: "3-mojang"` parsing the LWJGL version.
 
 Access wideners: 1.21.11 uses `accessWidener v2 named`. Every 26.x widener uses `accessWidener v2 official`. `named` fails configure. Point `loom.accessWidenerPath` and `fabric.mod.json` `accessWidener` at that file. Widen the `MultiLineEditBox` constructor, its `textField`, and `accessible class net/minecraft/client/gui/components/MultilineTextField$StringView`. The class file is public, but the InnerClasses attribute is protected, so the compiler rejects it without that line. Do not override `setCharacterLimit` or `setValueListener`; they are already public.
 
-Opening a screen: 26.1 has `Minecraft.setScreen`. 26.2 and 26.3 use `minecraft.gui.setScreen`.
+Opening a screen: 26.1 has `Minecraft.setScreen`. 26.2, 26.3, and 26.4 use `minecraft.gui.setScreen`.
 
-`CharacterEvent` on 26.x has a codepoint and no modifiers. Read Ctrl and Cmd from `KeyShortcuts.shortcutDown()` in that version module, package `com.imjpfeliciano.chatnotes.ui`. 26.1 and 26.2 call `InputConstants.isKeyDown(Window, int)` with `KEY_LCONTROL`, `KEY_RCONTROL`, `KEY_LSUPER`, and `KEY_RSUPER`. 26.3 calls `isKeyDown(int)` and Cmd is `KEY_LGUI` / `KEY_RGUI`. Shared code cannot call either signature.
+Rendering: shared screens must never override an `extract*` method. 26.1 through 26.3 pass `(extractor, mouseX, mouseY, partialTick)`; 26.4 passes the extractor alone and exposes `mouseX()`, `mouseY()`, and `partialTicks()` on it. Each version module owns that override in `PaintedScreen`, `PaintedEntry`, and `PaintedTextArea`, package `com.imjpfeliciano.chatnotes.ui`. `shared/mc26` implements `paintScreen(graphics, mouseX, mouseY)`, `paintBackground(graphics)`, `paintContent(graphics, hovering)`, and `paintContents(graphics)`, which have one signature on every version. A new 26.x module changes only those three classes.
 
-Left click is button 0 on 26.1 and 26.2, and button 1 on 26.3. Compare with `InputConstants.MOUSE_BUTTON_LEFT`. Never hardcode `0`. Style buttons already use the version's `isValidClickButton`. If those work and the colour swatches do not, the button id is the first check.
+`CharacterEvent` on 26.x has a codepoint and no modifiers. Read Ctrl and Cmd from `KeyShortcuts.shortcutDown()` in that version module, package `com.imjpfeliciano.chatnotes.ui`. 26.1 and 26.2 call `InputConstants.isKeyDown(Window, int)` with `KEY_LCONTROL`, `KEY_RCONTROL`, `KEY_LSUPER`, and `KEY_RSUPER`. 26.3 and 26.4 call `isKeyDown(int)` and Cmd is `KEY_LGUI` / `KEY_RGUI`. Shared code cannot call either signature.
 
-Language files are copied per module under `versions/fabric-*/src/main/resources/assets/chatnotes/lang/`. A new editor string has to land in `en_us`, `es_mx`, and `es_es` for 1.21.11 and all three 26.x modules. Do not change `Painter` unless `shared/mc121` and `shared/mc26` both implement it. CI builds every version.
+Left click is button 0 on 26.1 and 26.2, and button 1 on 26.3 and 26.4. Compare with `InputConstants.MOUSE_BUTTON_LEFT`. Never hardcode `0`. Style buttons already use the version's `isValidClickButton`. If those work and the colour swatches do not, the button id is the first check.
+
+Language files are copied per module under `versions/fabric-*/src/main/resources/assets/chatnotes/lang/`. A new editor string has to land in `en_us`, `es_mx`, and `es_es` for 1.21.11 and all four 26.x modules. Do not change `Painter` unless `shared/mc121` and `shared/mc26` both implement it. CI builds every version.

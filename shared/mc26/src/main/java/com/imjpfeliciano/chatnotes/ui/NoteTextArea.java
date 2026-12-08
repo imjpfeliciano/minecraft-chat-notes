@@ -4,7 +4,6 @@ import com.imjpfeliciano.chatnotes.core.text.LineWrap;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.MultilineTextField;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.input.CharacterEvent;
@@ -20,7 +19,7 @@ import net.minecraft.util.Util;
  * chat line and the box wraps it. An optional {@link StyledText} paints the input in place and
  * wraps with those same widths, so bold glyphs move onto the next row instead of being clipped.
  */
-final class NoteTextArea extends MultiLineEditBox {
+final class NoteTextArea extends PaintedTextArea {
 
     private static final int TEXT_COLOR = -2039584;
     private static final int CURSOR_COLOR = -3092272;
@@ -155,12 +154,12 @@ final class NoteTextArea extends MultiLineEditBox {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected boolean paintContents(GuiGraphicsExtractor graphics) {
         if (styledText == null || textField.value().isEmpty()) {
-            super.extractContents(graphics, mouseX, mouseY, partialTick);
-            return;
+            return false;
         }
         drawStyled(graphics);
+        return true;
     }
 
     private void drawStyled(GuiGraphicsExtractor graphics) {

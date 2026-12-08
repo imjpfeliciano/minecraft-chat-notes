@@ -38,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Create or edit a single note. The code field is what Save writes; chat is single-line. */
-public abstract class AbstractNoteEditScreen extends Screen {
+public abstract class AbstractNoteEditScreen extends PaintedScreen {
 
     private static final int TITLE_MAX = 64;
     private static final int TEXT_MAX = 4096;
@@ -476,8 +476,7 @@ public abstract class AbstractNoteEditScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void paintScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         ExtractorPainter painter = new ExtractorPainter(graphics, font);
         TextMeasurer measurer = new FontTextMeasurer(font);
         MinecraftTranslator translator = MinecraftTranslator.INSTANCE;

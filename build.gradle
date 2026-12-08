@@ -8,5 +8,6 @@ tasks.register('buildAll') {
 	dependsOn ':versions:fabric-26.1:build'
 	dependsOn ':versions:fabric-26.2:build'
 	dependsOn ':versions:fabric-26.3:build'
+	dependsOn ':versions:fabric-26.4:build'
 	dependsOn gradle.includedBuild('fabric-1.21.11').task(':build')
 }

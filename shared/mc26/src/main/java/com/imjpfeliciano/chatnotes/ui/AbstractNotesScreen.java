@@ -34,7 +34,7 @@ import java.util.List;
  * Main notes browser. Version modules subclass this to supply {@link #openScreen} and
  * {@link #chatScreenWith}, which are the only calls that differ between 1.21 and the 26.x line.
  */
-public abstract class AbstractNotesScreen extends Screen {
+public abstract class AbstractNotesScreen extends PaintedScreen {
 
     private static final int TOP = 32;
     private static final int ROW_HEIGHT = 20;
@@ -331,8 +331,7 @@ public abstract class AbstractNotesScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void paintScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Painter painter = new ExtractorPainter(graphics, font);
         TextMeasurer measurer = new FontTextMeasurer(font);
         Translator translator = MinecraftTranslator.INSTANCE;
@@ -382,7 +381,7 @@ public abstract class AbstractNotesScreen extends Screen {
         }
     }
 
-    private class NoteEntry extends ObjectSelectionList.Entry<NoteEntry> {
+    private class NoteEntry extends PaintedEntry<NoteEntry> {
         private final Note note;
 
         NoteEntry(Note note) {
@@ -390,7 +389,7 @@ public abstract class AbstractNotesScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        protected void paintContent(GuiGraphicsExtractor graphics, boolean hovering) {
             Translator translator = MinecraftTranslator.INSTANCE;
             String groupName = store.findGroup(note.groupId()).map(Group::name).orElse(null);
             NotesPainting.row(
