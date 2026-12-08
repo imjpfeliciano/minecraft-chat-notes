@@ -1,0 +1,32 @@
+---
+description: Minecraft 1.21.8 client API traps. The pre-1.21.9 input and list-row shape that shared/mc1218 compiles against, and why it is a separate tree.
+globs: shared/mc1218/**/*.java,shared/fabric1218/**/*.java,versions/fabric-1.21.8/**
+alwaysApply: false
+---
+
+# 1.21.8 client API
+
+`shared/mc1218` exists because 1.21.9 rewrote widget input. Port a change from `shared/mc121` by rewriting these, not by sharing an override. Playtest with `./gradlew :fabric-1.21.8:runClient`.
+
+| 1.21.9 and later (`shared/mc121`) | 1.21.8 (`shared/mc1218`) |
+|---|---|
+| `onClick(MouseButtonEvent, boolean doubleClick)` | `onClick(double mouseX, double mouseY)` |
+| `onDrag(MouseButtonEvent, double, double)` | `onDrag(double, double, double, double)` |
+| `mouseClicked(MouseButtonEvent, boolean)` | `mouseClicked(double, double, int button)` |
+| `keyPressed(KeyEvent)` | `keyPressed(int key, int scanCode, int modifiers)` |
+| `charTyped(CharacterEvent)` | `charTyped(char character, int modifiers)` |
+| `Entry.renderContent(graphics, mouseX, mouseY, hovering, tick)` with `getContentX/Y/Width` | `Entry.render(graphics, index, top, left, width, height, mouseX, mouseY, hovering, tick)`; pass `left`, `top`, `width` to the painter |
+| `graphics.textHighlight(x1, y1, x2, y2, boolean)` | `graphics.textHighlight(x1, y1, x2, y2)` |
+| `CycleButton.builder(labelFn, initialValue)` | `CycleButton.builder(labelFn).withValues(…).withInitialValue(…)` |
+| `new ChatScreen(text, false)` | `new ChatScreen(text)` |
+| `KeyMapping.Category.MISC` | `KeyMapping.CATEGORY_MISC` |
+| `net.minecraft.util.Util` | `net.minecraft.Util` |
+
+Modifiers: there is no `MouseButtonEvent`, so shift, alt, and control come from the static `Screen.hasShiftDown()`, `Screen.hasAltDown()`, and `Screen.hasControlDown()`, which already reads Cmd on macOS. `InputConstants` has `MOD_CONTROL` but no `MOD_SUPER`; the Cmd bit of a `modifiers` int is `GLFW.GLFW_MOD_SUPER`.
+
+Two behaviours vanilla supplies later are written out here, and both must stay when the file is edited:
+
+- `MultilineTextField.selectWordAtCursor` does not exist. `NoteTextArea.selectWordAtCursor` seeks whitespace-only boundaries, which is also the rule the toolbar wants.
+- The list does not report a double click. `NoteEntry` and `GroupEntry` time their own with `Util.getMillis()` and a 250 ms window, the way the vanilla world list does.
+
+The module is an included build with `fabric-loom-remap`, like `versions/fabric-1.21.11`, and its access widener is `accessWidener v2 named`. Loom applies the widener before compiling, so a member that javap reports as public on the remapped jar may still be private in vanilla.

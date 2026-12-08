@@ -8,7 +8,7 @@
   <strong>Personal chat snippet library for Fabric</strong> — save <code>&</code>-coloured messages, copy them, or drop them into chat without auto-sending.
 </p>
 
-A client-only Fabric mod for Minecraft **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, **26.3**, and **26.4**. It keeps a personal library of chat snippets (typically messages with `&`-style color codes generated elsewhere) so you can **Copy** one to the system clipboard or **Use** it, which opens the chat box with the text already filled in, ready for you to review and send.
+A client-only Fabric mod for Minecraft **1.21.8**, **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, **26.3**, and **26.4**. It keeps a personal library of chat snippets (typically messages with `&`-style color codes generated elsewhere) so you can **Copy** one to the system clipboard or **Use** it, which opens the chat box with the text already filled in, ready for you to review and send.
 
 The mod never needs to be installed on a server, sends nothing over the network by itself, and never modifies the text you stored.
 
@@ -63,6 +63,7 @@ Ready-to-paste Modrinth / CurseForge / GitHub blurb (EN + ES): [media/STORE_DESC
 
 These are the exact versions the project is built against. Check [fabricmc.net/develop](https://fabricmc.net/develop) before bumping any of them.
 
+- Minecraft `1.21.8` — Fabric Loader `0.17.2`, Fabric API `0.136.1+1.21.8`, Loom `1.14-SNAPSHOT`, Java `21`, official Mojang mappings
 - Minecraft `1.21.11` — Fabric Loader `0.18.2`, Fabric API `0.139.4+1.21.11`, Loom `1.14-SNAPSHOT`, Java `21`, official Mojang mappings
 - Minecraft `26.1` — Fabric Loader `0.20.1`, Fabric API `0.155.3+26.1.2`, Loom `1.19.7`, Java `25`, unobfuscated (no mappings line)
 - Minecraft `26.2` — Fabric Loader `0.20.1`, Fabric API `0.161.0+26.2`, Loom `1.19.7`, Java `25`, unobfuscated (no mappings line)
@@ -75,11 +76,13 @@ These are the exact versions the project is built against. Check [fabricmc.net/d
 ```bash
 ./gradlew buildAll                        # builds :core and every version module
 ./gradlew :core:test                      # version-independent unit tests, no Minecraft needed
+./gradlew :fabric-1.21.8:build            # the 1.21.8 module
 ./gradlew :fabric-1.21.11:build           # the 1.21.11 module
 ./gradlew :versions:fabric-26.1:build     # the 26.1 module
 ./gradlew :versions:fabric-26.2:build     # the 26.2 module
 ./gradlew :versions:fabric-26.3:build     # the 26.3 module
 ./gradlew :versions:fabric-26.4:build     # the 26.4 module
+./gradlew :fabric-1.21.8:runClient        # launches a 1.21.8 dev client
 ./gradlew :fabric-1.21.11:runClient       # launches a 1.21.11 dev client
 ./gradlew :versions:fabric-26.1:runClient # launches a 26.1 dev client
 ./gradlew :versions:fabric-26.2:runClient # launches a 26.2 dev client
@@ -99,10 +102,13 @@ media/
 └── screenshots/             # gallery PNGs (see SCREENSHOTS.md)
 core/                        # data, text, rules, painting. No Minecraft imports.
 shared/
+├── mc1218/                  # the same screens against the pre-1.21.9 input API
+├── fabric1218/              # Fabric bootstrap for 1.21.8 (KeyBindingHelper)
 ├── mc121/                   # abstract screens + GuiGraphics painter (1.21 API)
 ├── fabric121/               # Fabric bootstrap for 1.21 (KeyBindingHelper)
 ├── mc26/                    # abstract screens + GuiGraphicsExtractor painter
 └── fabric26/                # Fabric bootstrap for 26.x (KeyMappingHelper)
+versions/fabric-1.21.8/      # included build; thin screens call minecraft.setScreen
 versions/fabric-1.21.11/     # included build; thin screens call minecraft.setScreen
 versions/fabric-26.1/        # subproject; thin screens call minecraft.setScreen
 versions/fabric-26.2/        # subproject; thin screens call minecraft.gui.setScreen

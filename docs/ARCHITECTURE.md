@@ -2,7 +2,7 @@
 
 High-level flow: **keybind → Notes screen → Copy (clipboard) or Use (pre-fill chat)**. Notes never auto-send.
 
-The same behaviour is built four times, once per Minecraft version. Shared code is compiled into each jar. Nothing publishes the core jar.
+The same behaviour is built once per supported Minecraft version. Shared code is compiled into each jar. Nothing publishes the core jar.
 
 **Quick links:** [Flow](#flow-detailed) · [Module graph](#module-graph) · [Version seam](#version-seam) · [File layout](#file-layout)
 
@@ -50,26 +50,34 @@ flowchart TB
     Core["core (pure Java, tested)"]
     MC26["shared/mc26 (abstract screens, 26.x API)"]
     MC121["shared/mc121 (abstract screens, GuiGraphics)"]
+    MC1218["shared/mc1218 (abstract screens, pre-1.21.9 input)"]
     Fab26["shared/fabric26 (Fabric glue)"]
     Fab121["shared/fabric121 (Fabric glue)"]
+    Fab1218["shared/fabric1218 (Fabric glue)"]
     V263["versions/fabric-26.3"]
     V262["versions/fabric-26.2"]
     V261["versions/fabric-26.1"]
     V121["versions/fabric-1.21.11"]
+    V1218["versions/fabric-1.21.8"]
 
     Core --> MC26
     Core --> MC121
+    Core --> MC1218
     MC26 --> Fab26
     MC121 --> Fab121
+    MC1218 --> Fab1218
     Fab26 --> V263
     Fab26 --> V262
     Fab26 --> V261
     Fab121 --> V121
+    Fab1218 --> V1218
 ```
+
+`shared/mc1218` is a third screen tree rather than a branch inside `shared/mc121`. 1.21.9 replaced the widget input API: a click, a key, and a typed character arrive as `MouseButtonEvent`, `KeyEvent`, and `CharacterEvent` records there, and as loose `double`/`int`/`char` parameters on 1.21.8. List rows differ the same way — `renderContent` with content coordinates against `render` with the row box — so the two trees cannot share an override.
 
 Each version module adds `core/` and the matching `shared/` trees as extra `sourceSets.main.java.srcDirs` and compiles them again against its own Minecraft. A future API break fails in that module's compile, not in a shared binary.
 
-`versions/fabric-1.21.11` is an included build. It needs `fabric-loom-remap` 1.14, which cannot share a buildscript classpath with the `fabric-loom` 1.19 used by the 26.x modules. Those three are ordinary subprojects of the root build.
+`versions/fabric-1.21.8` and `versions/fabric-1.21.11` are included builds. They need `fabric-loom-remap` 1.14, which cannot share a buildscript classpath with the `fabric-loom` 1.19 used by the 26.x modules. The 26.x modules are ordinary subprojects of the root build.
 
 `:core` is a real Gradle project so its tests run without Loom. No version module depends on the core jar.
 
@@ -79,16 +87,16 @@ Each version module adds `core/` and the matching `shared/` trees as extra `sour
 
 Two layers absorb the Minecraft changes.
 
-`core/render/Painter` hides drawing. `shared/mc121` implements it with `GuiGraphics`. `shared/mc26` implements it with `GuiGraphicsExtractor` (`text`, `centeredText`, `fill`, `outline`). The abstract screens call `extractRenderState`, `extractBackground`, and `extractContent` on 26.x, and `render`, `renderBackground`, and `renderContent` on 1.21.
+`core/render/Painter` hides drawing. `shared/mc121` and `shared/mc1218` implement it with `GuiGraphics`. `shared/mc26` implements it with `GuiGraphicsExtractor` (`text`, `centeredText`, `fill`, `outline`). The abstract screens call `extractRenderState`, `extractBackground`, and `extractContent` on 26.x, and `render`, `renderBackground`, and `renderContent` on 1.21.
 
 The screens then leave two calls to the version module:
 
-- `openScreen(Screen)` — `minecraft.setScreen` on 1.21.11 and 26.1; `minecraft.gui.setScreen` on 26.2 and 26.3.
-- `chatScreenWith(String)` — `new ChatScreen(text, false)` on every current version.
+- `openScreen(Screen)` — `minecraft.setScreen` on 1.21.8, 1.21.11, and 26.1; `minecraft.gui.setScreen` on 26.2, 26.3, and 26.4.
+- `chatScreenWith(String)` — `new ChatScreen(text, false)` from 1.21.11 on; `new ChatScreen(text)` on 1.21.8, which has no draft flag.
 
-The keybind cannot call `setScreen` itself, because that method moved. `FabricChatNotes.ScreenDisplay` is the hook the version module passes at startup. On 26.x the key registration is `new KeyMapping(name, InputConstants.KEY_K, Category.MISC)`, which selects `KEYSYM` when compiled for 26.1 or 26.2 and `KEYBOARD` for 26.3. 1.21.11 keeps its own `shared/fabric121` and still names `InputConstants.Type.KEYSYM`.
+The keybind cannot call `setScreen` itself, because that method moved. `FabricChatNotes.ScreenDisplay` is the hook the version module passes at startup. On 26.x the key registration is `new KeyMapping(name, InputConstants.KEY_K, Category.MISC)`, which selects `KEYSYM` when compiled for 26.1 or 26.2 and `KEYBOARD` for 26.3. The 1.21.x trees keep their own Fabric glue and still name `InputConstants.Type.KEYSYM`; 1.21.8 also still names the category with the `KeyMapping.CATEGORY_MISC` string, because the `Category` enum arrives in 1.21.9.
 
-`shared/mc26` and `shared/mc121` import no Fabric types. `CoreBoundaryTest` fails the build if they do. That is what keeps a future loader from having to fork the screens.
+`shared/mc26`, `shared/mc121`, and `shared/mc1218` import no Fabric types. `CoreBoundaryTest` fails the build if they do. That is what keeps a future loader from having to fork the screens.
 
 ---
 
@@ -116,10 +124,13 @@ core/src/main/java/.../core/
 ├── model/      # GroupFilter, NoteRules, GroupAccent
 ├── render/     # Painter, NotesPainting, GroupsPainting
 └── platform/   # ClipboardAccess, ConfigPaths, ModLog
+shared/mc1218/  # abstract screens + GuiGraphicsPainter, pre-1.21.9 input
 shared/mc121/   # abstract screens + GuiGraphicsPainter
 shared/mc26/    # abstract screens + ExtractorPainter
+shared/fabric1218/
 shared/fabric121/
 shared/fabric26/
+versions/fabric-1.21.8/    # included build; assets, fabric.mod.json, thin screens
 versions/fabric-1.21.11/   # included build; assets, fabric.mod.json, thin screens
 versions/fabric-26.1/      # subproject; openScreen is minecraft.setScreen
 versions/fabric-26.2/      # subproject; openScreen is minecraft.gui.setScreen
@@ -132,7 +143,7 @@ Language files and the icon live inside each version module. Persistence stays `
 
 ## Dependencies (conceptual)
 
-- **Fabric API, 1.21.11:** `ClientModInitializer`, `KeyBindingHelper`, `ClientTickEvents`
+- **Fabric API, 1.21.x:** `ClientModInitializer`, `KeyBindingHelper`, `ClientTickEvents`
 - **Fabric API, 26.x:** `ClientModInitializer`, `KeyMappingHelper`, `ClientTickEvents`
 - **Minecraft client:** `Screen`, `ObjectSelectionList`, `EditBox`, `MultiLineEditBox`, `ChatScreen`, `ConfirmScreen`, clipboard via `KeyboardHandler`
 - **Gson:** shipped with Minecraft. `:core` depends on Gson 2.11.0 only so its tests can run
