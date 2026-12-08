@@ -5,7 +5,7 @@
 # fail-fast cancels the remaining jobs in this matrix when any one of them fails.
 #
 # Three settings below exist to keep Maven Central from answering with 429. Every
-# job configures the root build, including the included 1.21.11 build, so even
+# job configures the root build, including the included 1.21.x builds, so even
 # :core:test resolves the Loom plugin classpath over the network.
 # - push is limited to main. `on: [pull_request, push]` built every PR commit
 #   twice, as one push run and one pull_request run seconds apart, which doubled
@@ -36,6 +36,8 @@ jobs:
         include:
           - module: core
             task: :core:test
+          - module: fabric-1.21.8
+            task: :fabric-1.21.8:build
           - module: fabric-1.21.11
             task: :fabric-1.21.11:build
           - module: fabric-26.1
@@ -62,7 +64,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      # Five jobs configure the included 1.21.11 build at once. Maven Central answers
+      # Every job configures the included 1.21.x builds at once. Maven Central answers
       # that burst with 429, and Gradle does not wait long enough to get through it.
       - name: build
         run: |
