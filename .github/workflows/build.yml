@@ -14,10 +14,29 @@
 # - max-parallel caps how much of the matrix resolves at the same moment.
 
 name: build
+# Prose, screenshots, and agent rules cannot change a jar, and one matrix run costs six
+# Minecraft downloads. GitHub skips the run only when every changed file matches, so a
+# branch that edits a screen and its docs still builds. The list is what cannot reach a
+# jar: LICENSE is absent on purpose, because each module copies it into the artifact.
+# Keep .github/ out of it too, so a change to this file still proves itself.
 on:
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'plans/**'
+      - 'media/**'
+      - '.cursor/**'
+      - '*.png'
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'plans/**'
+      - 'media/**'
+      - '.cursor/**'
+      - '*.png'
 
 # One in-flight run per ref. A new push cancels the previous run instead of
 # competing with it for Maven Central.
