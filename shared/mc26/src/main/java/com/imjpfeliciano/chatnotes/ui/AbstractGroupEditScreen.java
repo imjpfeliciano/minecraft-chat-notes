@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Create or rename a single group. */
-public abstract class AbstractGroupEditScreen extends Screen {
+public abstract class AbstractGroupEditScreen extends PaintedScreen {
 
     private static final int PANEL_WIDTH = 320;
     private static final int PANEL_HEIGHT = 120;
@@ -105,8 +105,7 @@ public abstract class AbstractGroupEditScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    protected void paintBackground(GuiGraphicsExtractor graphics) {
         // Drawn under widgets so the field and buttons stay clickable and visible.
         int panelX = width / 2 - PANEL_WIDTH / 2;
         int panelY = height / 2 - PANEL_HEIGHT / 2;
@@ -114,8 +113,7 @@ public abstract class AbstractGroupEditScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void paintScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Painter painter = new ExtractorPainter(graphics, font);
         int panelY = height / 2 - PANEL_HEIGHT / 2;
         GroupsPainting.title(painter, title.getString(), width / 2, panelY + 14);

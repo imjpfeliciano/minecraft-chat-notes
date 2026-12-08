@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Delete a group with an explicit choice: move its notes to Ungrouped, or delete those notes too.
  */
-public abstract class AbstractGroupDeleteScreen extends Screen {
+public abstract class AbstractGroupDeleteScreen extends PaintedScreen {
 
     private static final int BUTTON_WIDTH = 220;
     private static final int BUTTON_HEIGHT = 20;
@@ -79,8 +79,7 @@ public abstract class AbstractGroupDeleteScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void paintScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         var painter = new ExtractorPainter(graphics, font);
         GroupsPainting.title(painter, title.getString(), width / 2, height / 2 - 40);
         GroupsPainting.subtitle(

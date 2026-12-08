@@ -19,7 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Create, rename, and delete single-level note groups. */
-public abstract class AbstractGroupsScreen extends Screen {
+public abstract class AbstractGroupsScreen extends PaintedScreen {
 
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_WIDTH = 100;
@@ -165,8 +165,7 @@ public abstract class AbstractGroupsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void paintScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Painter painter = new ExtractorPainter(graphics, font);
         MinecraftTranslator translator = MinecraftTranslator.INSTANCE;
         GroupsPainting.title(painter, title.getString(), width / 2, 12);
@@ -201,7 +200,7 @@ public abstract class AbstractGroupsScreen extends Screen {
         }
     }
 
-    private class GroupEntry extends ObjectSelectionList.Entry<GroupEntry> {
+    private class GroupEntry extends PaintedEntry<GroupEntry> {
         private final Group group;
 
         GroupEntry(Group group) {
@@ -209,7 +208,7 @@ public abstract class AbstractGroupsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        protected void paintContent(GuiGraphicsExtractor graphics, boolean hovering) {
             MinecraftTranslator translator = MinecraftTranslator.INSTANCE;
             long count = store.countNotesInGroup(group.id());
             String countLabel = count == 1
