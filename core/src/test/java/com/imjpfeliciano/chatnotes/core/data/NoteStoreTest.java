@@ -101,6 +101,51 @@ class NoteStoreTest {
     }
 
     @Test
+    void movingInAGroupViewSwapsWithTheNextNoteOfThatGroup() throws IOException {
+        NoteStore store = store(CREATED);
+        Group shop = store.addGroup("Shop");
+        store.add("", "a", shop.id());
+        store.add("", "x");
+        Note b = store.add("", "b", shop.id());
+        store.add("", "y");
+
+        assertTrue(store.moveUp(b.id(), shop.id()));
+        assertEquals(List.of("b", "x", "a", "y"), store.notes().stream().map(Note::text).toList());
+        assertEquals(List.of("b", "a"), store.search("", shop.id()).stream().map(Note::text).toList());
+
+        assertTrue(store.moveDown(b.id(), shop.id()));
+        assertEquals(List.of("a", "x", "b", "y"), store(CREATED).notes().stream().map(Note::text).toList());
+    }
+
+    @Test
+    void movingInTheUngroupedViewSkipsGroupedNotes() throws IOException {
+        NoteStore store = store(CREATED);
+        Group shop = store.addGroup("Shop");
+        Note x = store.add("", "x");
+        store.add("", "a", shop.id());
+        Note y = store.add("", "y");
+
+        assertTrue(store.moveDown(x.id(), ""));
+        assertEquals(List.of("y", "a", "x"), store.notes().stream().map(Note::text).toList());
+        assertFalse(store.moveUp(y.id(), ""));
+    }
+
+    @Test
+    void movingPastTheEdgeOfAGroupDoesNothing() throws IOException {
+        NoteStore store = store(CREATED);
+        Group shop = store.addGroup("Shop");
+        store.add("", "x");
+        Note a = store.add("", "a", shop.id());
+        Note b = store.add("", "b", shop.id());
+        store.add("", "y");
+
+        assertFalse(store.moveUp(a.id(), shop.id()));
+        assertFalse(store.moveDown(b.id(), shop.id()));
+        assertFalse(store.moveUp("no-such-id", shop.id()));
+        assertEquals(List.of("x", "a", "b", "y"), store.notes().stream().map(Note::text).toList());
+    }
+
+    @Test
     void searchMatchesTitleAndTextCaseInsensitivelyAndEmptyQueryMatchesAll() throws IOException {
         NoteStore store = store(CREATED);
         store.add("Shop", "&lVENDO kit");

@@ -263,7 +263,7 @@ public abstract class AbstractNotesScreen extends Screen {
 
     private void updateActionButtons() {
         boolean hasSelection = selectedNote() != null;
-        boolean reorder = GroupFilter.canReorder(searchQuery, groupFilter);
+        boolean reorder = GroupFilter.canReorder(searchQuery);
         if (useButton != null) {
             useButton.active = hasSelection;
             copyButton.active = hasSelection;
@@ -314,10 +314,11 @@ public abstract class AbstractNotesScreen extends Screen {
 
     private void onMove(int direction) {
         Note note = selectedNote();
-        if (note == null || !GroupFilter.canReorder(searchQuery, groupFilter)) {
+        if (note == null || !GroupFilter.canReorder(searchQuery)) {
             return;
         }
-        boolean moved = direction < 0 ? store.moveUp(note.id()) : store.moveDown(note.id());
+        String filter = GroupFilter.toStore(groupFilter);
+        boolean moved = direction < 0 ? store.moveUp(note.id(), filter) : store.moveDown(note.id(), filter);
         if (moved) {
             selectedNoteId = note.id();
             rebuildList();
