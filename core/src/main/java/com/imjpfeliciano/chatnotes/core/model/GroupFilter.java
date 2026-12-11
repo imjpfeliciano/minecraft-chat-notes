@@ -34,9 +34,13 @@ public final class GroupFilter {
         return uiFilter;
     }
 
-    /** Reordering only makes sense over the full, unfiltered list. */
-    public static boolean canReorder(String searchQuery, String uiFilter) {
-        return (searchQuery == null || searchQuery.isBlank()) && ALL.equals(uiFilter);
+    /**
+     * Reordering is off while searching, because a search shows an arbitrary slice of the list.
+     * A group filter shows a whole group, and moves stay inside it (see
+     * {@code NoteStore.moveUp(String, String)}).
+     */
+    public static boolean canReorder(String searchQuery) {
+        return searchQuery == null || searchQuery.isBlank();
     }
 
     public static boolean isDefault(String uiFilter, String storeFilter) {

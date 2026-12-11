@@ -211,11 +211,28 @@ public final class NoteStore {
     }
 
     public boolean moveUp(String id) {
-        return swap(indexOf(id), indexOf(id) - 1);
+        return moveUp(id, null);
     }
 
     public boolean moveDown(String id) {
-        return swap(indexOf(id), indexOf(id) + 1);
+        return moveDown(id, null);
+    }
+
+    /**
+     * Swaps the note with the previous note that {@code groupFilter} shows, so a filtered view
+     * reorders the way it looks. Notes the view hides keep their places.
+     *
+     * @param groupFilter {@code null} = all notes; empty string = ungrouped only; otherwise a group id
+     */
+    public boolean moveUp(String id, String groupFilter) {
+        int from = indexOf(id);
+        return swap(from, neighbourIndex(from, -1, groupFilter));
+    }
+
+    /** Like {@link #moveUp(String, String)}, towards the end of the list. */
+    public boolean moveDown(String id, String groupFilter) {
+        int from = indexOf(id);
+        return swap(from, neighbourIndex(from, 1, groupFilter));
     }
 
     private Optional<Note> replace(String id, java.util.function.UnaryOperator<Note> change) {
@@ -238,6 +255,19 @@ public final class NoteStore {
         renumber();
         save();
         return true;
+    }
+
+    /** The nearest index past {@code from} in {@code step} direction whose note the filter shows, or -1. */
+    private int neighbourIndex(int from, int step, String groupFilter) {
+        if (from < 0) {
+            return -1;
+        }
+        for (int i = from + step; i >= 0 && i < notes.size(); i += step) {
+            if (matchesGroupFilter(notes.get(i), groupFilter)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private int indexOf(String id) {
