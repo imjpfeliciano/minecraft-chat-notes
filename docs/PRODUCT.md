@@ -46,7 +46,7 @@ They are not looking for a general notes app, a chat client, or a way to colour 
 
 - Add, edit, and delete notes. Delete is confirmed and cannot be undone.
 - Optional title. The list shows the title, or the message text when the title is blank.
-- Manual order. Move up and move down. Reorder is disabled while a search query or a group filter is active, because those views are not the full list.
+- Manual order. Move up and move down. Reorder is disabled while a search query is active. With a group filter (or Ungrouped) selected, a note moves past the next note of that view, and notes the view hides keep their places.
 - Search matches title or message text, case-insensitive. The search field max length is 128. It is not focused on open, so the empty hint stays visible.
 - A character counter. **256** (`NoteRules.SOFT_LIMIT`) is a soft limit: the count turns red past it, and Save still works. There is no hard cap.
 - Save requires a non-blank message after line-break collapsing. A title alone is not enough.

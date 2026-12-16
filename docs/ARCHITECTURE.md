@@ -31,7 +31,7 @@ The same behaviour is built once per supported Minecraft version. Shared code is
 | **Use** | Opens `ChatScreen(text, false)` with the text pre-filled; nothing is sent |
 | **Add / Edit** | Opens `NoteEditScreen`; Save writes through `NoteStore` (line breaks → space) |
 | **Delete** | Vanilla `ConfirmScreen`, then remove + save |
-| **Move up/down** | Reorders the full list (disabled while a search filter is active) |
+| **Move up/down** | Reorders the shown list; under a group filter only that group's notes swap (disabled while a search query is active) |
 | **Groups** | Create, rename, and delete groups; assign a note to one |
 | Double-click row | Same as **Use** |
 

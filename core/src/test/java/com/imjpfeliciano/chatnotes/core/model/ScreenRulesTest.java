@@ -22,12 +22,11 @@ class ScreenRulesTest {
     }
 
     @Test
-    void reorderOnlyWhenTheFullListIsShowing() {
-        assertTrue(GroupFilter.canReorder("", GroupFilter.ALL));
-        assertTrue(GroupFilter.canReorder("   ", GroupFilter.ALL));
-        assertFalse(GroupFilter.canReorder("kit", GroupFilter.ALL));
-        assertFalse(GroupFilter.canReorder("", GroupFilter.UNGROUPED));
-        assertFalse(GroupFilter.canReorder("", "group-1"));
+    void reorderOnlyWhileNotSearching() {
+        assertTrue(GroupFilter.canReorder(null));
+        assertTrue(GroupFilter.canReorder(""));
+        assertTrue(GroupFilter.canReorder("   "));
+        assertFalse(GroupFilter.canReorder("kit"));
     }
 
     @Test
