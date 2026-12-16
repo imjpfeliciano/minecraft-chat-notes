@@ -9,6 +9,7 @@ import com.imjpfeliciano.chatnotes.ui.NotesScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -19,7 +20,8 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -33,6 +35,7 @@ import java.util.List;
  */
 public final class ClientFlow {
 
+    private static final Logger LOG = LoggerFactory.getLogger("chatnotes-test");
     private static final int WINDOW_WIDTH = 1280;
     private static final int WINDOW_HEIGHT = 720;
 
@@ -45,20 +48,79 @@ public final class ClientFlow {
     public void prepareWindow() {
         context.runOnClient(client -> client.options.guiScale().set(1));
         context.getInput().resizeWindow(WINDOW_WIDTH, WINDOW_HEIGHT);
+        context.runOnClient(this::fitWindow);
         context.waitTick();
+        context.runOnClient(client -> logSurface(client));
+    }
+
+    /**
+     * Auto scale fills a retina framebuffer until the GUI is only a few hundred pixels, so the
+     * screens look zoomed in. Pick the scale that keeps the GUI near the requested window, and
+     * name the window with the game version so a watcher can tell the clients apart.
+     *
+     * <p>26.2 and 26.3 cancel the resize callback, so the swapchain stays at the size from the
+     * first frame and the present keeps the bottom-left of the larger framebuffer. Asking the
+     * client to configure the surface again makes the next frame present the whole screen.
+     */
+    private void fitWindow(Minecraft client) {
+        var window = client.getWindow();
+        String version = SharedConstants.getCurrentVersion().name();
+        int scale = Math.max(1, Math.min(
+                window.getWidth() / WINDOW_WIDTH,
+                window.getHeight() / WINDOW_HEIGHT));
+        client.options.guiScale().set(scale);
+        applyGuiScale(client);
+        invalidateSurface(client);
+        window.setTitle("Chat Notes " + version);
+        LOG.info(
+                "[Chat Notes test] {} framebuffer {}x{} gui scale {} ({}x{})",
+                version,
+                window.getWidth(),
+                window.getHeight(),
+                window.getGuiScale(),
+                window.getGuiScaledWidth(),
+                window.getGuiScaledHeight());
+    }
+
+    /** The present copies this rectangle. It stays stale when a resize callback is cancelled. */
+    private void logSurface(Minecraft client) {
+        try {
+            Object surface = client.getClass().getMethod("windowSurface").invoke(client);
+            Object configuration = surface.getClass().getMethod("currentConfiguration").invoke(surface);
+            if (configuration instanceof java.util.Optional<?> optional && optional.isPresent()) {
+                Object size = optional.get();
+                int width = (int) size.getClass().getMethod("width").invoke(size);
+                int height = (int) size.getClass().getMethod("height").invoke(size);
+                LOG.info("[Chat Notes test] swapchain {}x{}", width, height);
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // 1.21 presents the framebuffer without a swapchain configuration.
+        }
+    }
+
+    /** Missing on 1.21, where the window presents the framebuffer directly. */
+    private static void invalidateSurface(Minecraft client) {
+        try {
+            client.getClass().getMethod("invalidateSurfaceConfiguration").invoke(client);
+        } catch (ReflectiveOperationException ignored) {
+            // 1.21 has no swapchain to reconfigure.
+        }
     }
 
     /** K is ignored until a player exists. The title screen has to stay up. */
     public void assertKeyIgnoredOnTitle() {
         context.getInput().pressKey(KeyBindings.openNotes);
-        Class<?> screen = context.computeOnClient(client -> client.screen == null ? null : client.screen.getClass());
+        Class<?> screen = context.computeOnClient(client -> {
+            Screen open = currentScreen(client);
+            return open == null ? null : open.getClass();
+        });
         check(screen != null && !NotesScreen.class.isAssignableFrom(screen),
                 "K on the title screen should leave that screen open, but it was " + screen);
     }
 
     public void inWorld(Runnable scenario) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientWorld().waitForChunksRender();
+            waitForChunks(world);
             wipeLibrary();
             scenario.run();
         }
@@ -100,10 +162,10 @@ public final class ClientFlow {
     public void typeInto(String translationKey, String text) {
         int[] bounds = widgetBounds(translationKey);
         clickAt(bounds[0] + bounds[2] / 2, bounds[1] + bounds[3] / 2);
-        context.getInput().pressKey(GLFW.GLFW_KEY_END);
+        context.getInput().pressKey(InputConstants.KEY_END);
         int guard = 0;
         while (textLength(translationKey) > 0) {
-            context.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+            context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
             if (++guard > 80) {
                 throw new AssertionError("Could not clear " + translationKey);
             }
@@ -224,10 +286,11 @@ public final class ClientFlow {
 
     public String chatDraft() {
         return context.computeOnClient(client -> {
-            if (client.screen == null) {
+            Screen screen = currentScreen(client);
+            if (screen == null) {
                 throw new AssertionError("Expected the chat screen");
             }
-            for (GuiEventListener child : client.screen.children()) {
+            for (GuiEventListener child : screen.children()) {
                 if (child instanceof EditBox box) {
                     return box.getValue();
                 }
@@ -237,7 +300,7 @@ public final class ClientFlow {
     }
 
     public void pressEscape() {
-        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
     }
 
     public static void check(boolean condition, String message) {
@@ -257,6 +320,61 @@ public final class ClientFlow {
             }
             store.setDefaultGroupFilter(null);
         });
+    }
+
+    /** 1.21.11 calls this {@code resizeDisplay}. Later clients call it {@code resizeGui}. */
+    private static void applyGuiScale(Minecraft client) {
+        try {
+            try {
+                Minecraft.class.getMethod("resizeGui").invoke(client);
+            } catch (NoSuchMethodException ignored) {
+                Minecraft.class.getMethod("resizeDisplay").invoke(client);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Could not apply the GUI scale", e);
+        }
+    }
+
+    /**
+     * 1.21 keeps the level on the singleplayer context. 26.1 names it a level, and 26.2 onward
+     * hangs the same wait off the connection. The first one that exists is the one this build has.
+     */
+    private static void waitForChunks(Object world) {
+        String[] names = {"getClientWorld", "getClientLevel", "getConnection"};
+        ReflectiveOperationException last = null;
+        for (String name : names) {
+            try {
+                Object handle = world.getClass().getMethod(name).invoke(world);
+                handle.getClass().getMethod("waitForChunksRender").invoke(handle);
+                return;
+            } catch (NoSuchMethodException e) {
+                last = e;
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("Could not wait for chunks", e);
+            }
+        }
+        throw new AssertionError("Could not wait for chunks", last);
+    }
+
+    /**
+     * 26.1 and the 1.21 clients keep the screen on {@code Minecraft}. 26.2 onward moved it to
+     * {@code Minecraft.gui}.
+     */
+    private static Screen currentScreen(Minecraft client) {
+        try {
+            Field screen = Minecraft.class.getDeclaredField("screen");
+            screen.setAccessible(true);
+            return (Screen) screen.get(client);
+        } catch (NoSuchFieldException ignored) {
+            try {
+                Object gui = Minecraft.class.getField("gui").get(client);
+                return (Screen) gui.getClass().getMethod("screen").invoke(gui);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("Could not read the open screen", e);
+            }
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Could not read the open screen", e);
+        }
     }
 
     /**
@@ -293,7 +411,8 @@ public final class ClientFlow {
     /** Swatches are 14px. The centre of that box is inside the editor's hit test. */
     private int[] swatchCenter(String nameKey) {
         return context.computeOnClient(client -> {
-            if (!(client.screen instanceof AbstractNoteEditScreen editor)) {
+            Screen screen = currentScreen(client);
+            if (!(screen instanceof AbstractNoteEditScreen editor)) {
                 throw new AssertionError("Colour swatches are on the note editor");
             }
             try {
@@ -391,9 +510,10 @@ public final class ClientFlow {
     }
 
     private static Screen requireScreen(Minecraft client) {
-        if (client.screen == null) {
+        Screen screen = currentScreen(client);
+        if (screen == null) {
             throw new AssertionError("No screen is open");
         }
-        return client.screen;
+        return screen;
     }
 }

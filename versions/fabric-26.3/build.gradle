@@ -33,6 +33,35 @@ loom {
 	}
 }
 
+// The same client tests as 1.21.11. Their game directory stays out of the playtest library.
+// Server game tests stay off: this mod has no dedicated server, and the EULA flag stays off with them.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "chatnotes-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+sourceSets.gametest {
+	java.setSrcDirs(["$rootDir/versions/fabric-1.21.11/src/gametest/java"])
+	resources.setSrcDirs(["$rootDir/versions/fabric-1.21.11/src/gametest/resources"])
+}
+
+afterEvaluate {
+	def clientGameTest = loom.runs.findByName("clientGameTest")
+	if (clientGameTest == null) {
+		throw new GradleException("Loom did not create the clientGameTest run")
+	}
+	// Relative to this module. An absolute path gets prefixed again and lands outside run/.
+	clientGameTest.runDir = "run/clientGameTest"
+}
+
+tasks.named("check") {
+	dependsOn("compileGametestJava")
+}
+
 // Compiled again here, against 26.3, rather than consumed as a jar.
 sourceSets.main {
 	java.srcDirs += [

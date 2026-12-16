@@ -88,10 +88,18 @@ These are the exact versions the project is built against. Check [fabricmc.net/d
 ./gradlew :versions:fabric-26.2:runClient # launches a 26.2 dev client
 ./gradlew :versions:fabric-26.3:runClient # launches a 26.3 dev client
 ./gradlew :versions:fabric-26.4:runClient # launches a 26.4 dev client
+./gradlew :fabric-1.21.11:runClientGameTest       # client tests on 1.21.11
+./gradlew :versions:fabric-26.1:runClientGameTest # client tests on 26.1
+./gradlew :versions:fabric-26.2:runClientGameTest # client tests on 26.2
+./gradlew :versions:fabric-26.3:runClientGameTest # client tests on 26.3
+./gradlew :versions:fabric-26.4:runClientGameTest # client tests on 26.4
+./gradlew :fabric-1.21.8:runClientGameTest        # client tests on 1.21.8
 ```
 
 Jars land in `versions/<module>/build/libs/`, named `ChatNotes-<Loader>-mc<minecraft_version>-v<mod_version>.jar` (for example `ChatNotes-Fabric-mc1.21.11-v0.1.1.jar`). A release uses the version entered in the workflow.
 The dev client writes its game files to `versions/<module>/run/`, which is git-ignored.
+
+Client tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `versions/fabric-1.21.11/src/gametest`, and every version compiles that same tree. A run writes `versions/<module>/run/clientGameTest` and leaves the playtest library alone. `build` compiles the tests and does not launch the client. Unset `JAVA_HOME` first if it points at Java 21; that stops the 26.x clients before the game starts.
 
 ## Layout
 
