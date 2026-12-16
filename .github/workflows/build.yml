@@ -13,7 +13,8 @@
 #   twice, as one push run and one pull_request run seconds apart, which doubled
 #   the requests for no extra coverage.
 # - concurrency cancels a superseded run when a branch is pushed again.
-# - max-parallel caps how much of the matrix resolves at the same moment.
+# - max-parallel is 2. Each version job resolves the build, then resolves again
+#   for the client launch, so three at once is enough to draw a 429.
 
 name: build
 # Prose, screenshots, and agent rules cannot change a jar, and one matrix run costs six
@@ -52,7 +53,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: true
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         include:
           - module: core
