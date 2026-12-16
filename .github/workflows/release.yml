@@ -1,8 +1,11 @@
 # Manually publish a GitHub Release from the Actions tab.
 # Actions → release → Run workflow → enter version (e.g. 0.1.1).
-# This bumps mod_version, builds one jar per version module, then creates the v* tag
-# and attaches every jar to one GitHub Release. The tag is created by the release
-# step, after the jars exist, so a failed build does not leave a tag behind.
+# This bumps mod_version, rewrites the jar names in media/STORE_DESCRIPTION.md,
+# builds one jar per version module, then creates the v* tag and attaches every jar
+# to one GitHub Release. The tag is created by the release step, after the jars
+# exist, so a failed build does not leave a tag behind.
+# A new Minecraft version still needs one row in each store table. This job only
+# replaces the version suffix on names that are already there.
 
 name: release
 on:
@@ -60,11 +63,45 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - "$VERSION" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          path = pathlib.Path("media/STORE_DESCRIPTION.md")
+          text = path.read_text()
+          pattern = re.compile(
+              r"(ChatNotes-[A-Za-z0-9]+-mc[0-9.]+-v)"
+              r"[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.-]+)?"
+              r"(\.jar)"
+          )
+          updated, count = pattern.subn(lambda m: f"{m.group(1)}{version}{m.group(2)}", text)
+          if count == 0:
+              sys.exit("No jar names found in media/STORE_DESCRIPTION.md")
+          path.write_text(updated)
+          print(f"Rewrote {count} jar names to v{version}")
+          PY
           if grep -q "^mod_version=${VERSION}$" gradle.properties; then
             echo "mod_version already ${VERSION}"
           else
             sed -i "s/^mod_version=.*/mod_version=${VERSION}/" gradle.properties
-            git add gradle.properties
+          fi
+          mod_name=$(sed -n 's/^mod_name=//p' gradle.properties | tr -d ' ')
+          missing=0
+          for props in versions/*/gradle.properties; do
+            mc=$(sed -n 's/^minecraft_version=//p' "$props")
+            loader=$(sed -n 's/^loader_name=//p' "$props")
+            expected="${mod_name}-${loader}-mc${mc}-v${VERSION}.jar"
+            if ! grep -q -F "$expected" media/STORE_DESCRIPTION.md; then
+              echo "Store listing is missing ${expected}. Add a row for Minecraft ${mc}, then rerun." >&2
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          if git diff --quiet -- gradle.properties media/STORE_DESCRIPTION.md; then
+            echo "Release files already at ${VERSION}"
+          else
+            git add gradle.properties media/STORE_DESCRIPTION.md
             git commit -m "chore(release): bump mod_version to ${VERSION}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
