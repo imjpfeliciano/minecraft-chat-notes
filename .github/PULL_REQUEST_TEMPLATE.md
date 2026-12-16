@@ -7,7 +7,7 @@
 ## Test plan
 
 <!--
-There is no automated UI test. CI builds every version when this pull request changes code.
+CI builds every version and runs its client game tests when this pull request changes code.
 A pull request that only edits markdown, docs, plans, media, or .cursor skips that matrix.
 Unset JAVA_HOME before Gradle so the daemon is Java 25.
 Check the rows you ran. Leave the rest unchecked and say why.

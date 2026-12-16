@@ -111,7 +111,7 @@ These are the exact versions the project is built against. Check [fabricmc.net/d
 Jars land in `versions/<module>/build/libs/`, named `ChatNotes-<Loader>-mc<minecraft_version>-v<mod_version>.jar` (for example `ChatNotes-Fabric-mc1.21.11-v0.1.1.jar`). A release uses the version entered in the workflow.
 The dev client writes its game files to `versions/<module>/run/`, which is git-ignored.
 
-Client tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest`, and every version compiles that same tree. A run writes `versions/<module>/run/clientGameTest` and leaves the playtest library alone. `build` compiles the tests and does not launch the client. Unset `JAVA_HOME` first if it points at Java 21; that stops the 26.x clients before the game starts.
+Client tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest`, and every version compiles that same tree. A run writes `versions/<module>/run/clientGameTest` and leaves the playtest library alone. `build` compiles the tests and does not launch the client. The build workflow does, for every version, on pull requests and on main. Unset `JAVA_HOME` first if it points at Java 21; that stops the 26.x clients before the game starts.
 
 ## Layout
 

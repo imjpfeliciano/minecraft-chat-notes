@@ -40,7 +40,7 @@ A new version module needs one new row in each table before the first release th
 
 ## Testing locally
 
-Client game tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest` and every version module compiles that same tree. Each run writes `versions/<module>/run/clientGameTest` and leaves that version's playtest library alone. `build` compiles the tests and does not launch the client.
+Client game tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest` and every version module compiles that same tree. Each run writes `versions/<module>/run/clientGameTest` and leaves that version's playtest library alone. `build` compiles the tests and does not launch the client. The build workflow does: on a pull request and on main it runs `runClientGameTest` for every version, under a virtual display.
 
 | Version | Command |
 |---|---|
