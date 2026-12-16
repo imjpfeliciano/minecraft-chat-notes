@@ -31,7 +31,7 @@ loom {
 	}
 }
 
-// The same client tests as 1.21.11. Their game directory stays out of the playtest library.
+// The shared client tests. Their game directory stays out of the playtest library.
 // Server game tests stay off: this mod has no dedicated server, and the EULA flag stays off with them.
 fabricApi {
 	configureTests {
@@ -43,8 +43,8 @@ fabricApi {
 }
 
 sourceSets.gametest {
-	java.setSrcDirs(["$repoRoot/versions/fabric-1.21.11/src/gametest/java"])
-	resources.setSrcDirs(["$repoRoot/versions/fabric-1.21.11/src/gametest/resources"])
+	java.setSrcDirs(["$repoRoot/shared/gametest/java"])
+	resources.setSrcDirs(["$repoRoot/shared/gametest/resources"])
 }
 
 afterEvaluate {

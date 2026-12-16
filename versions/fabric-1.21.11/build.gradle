@@ -34,6 +34,7 @@ loom {
 // Client game tests live in their own mod and their own game directory, so a run never
 // rewrites the playtest library in run/config/chatnotes/notes.json. Server game tests stay
 // off: this mod has no dedicated server, and the EULA flag stays off with them.
+// The sources are shared; this module compiles them against 1.21.11.
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -41,6 +42,11 @@ fabricApi {
 		enableGameTests = false
 		enableClientGameTests = true
 	}
+}
+
+sourceSets.gametest {
+	java.setSrcDirs(["$repoRoot/shared/gametest/java"])
+	resources.setSrcDirs(["$repoRoot/shared/gametest/resources"])
 }
 
 afterEvaluate {
