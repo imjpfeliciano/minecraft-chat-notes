@@ -40,7 +40,16 @@ A new version module needs one new row in each table before the first release th
 
 ## Testing locally
 
-There is no automated UI test. Each supported version is a Gradle dev client, launched from the repo root, one client at a time.
+Client game tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest` and every version module compiles that same tree. Each run writes `versions/<module>/run/clientGameTest` and leaves that version's playtest library alone. `build` compiles the tests and does not launch the client.
+
+| Version | Command |
+|---|---|
+| 1.21.11 | `./gradlew :fabric-1.21.11:runClientGameTest` |
+| 26.1 | `./gradlew :versions:fabric-26.1:runClientGameTest` |
+| 26.2 | `./gradlew :versions:fabric-26.2:runClientGameTest` |
+| 26.3 | `./gradlew :versions:fabric-26.3:runClientGameTest` |
+| 26.4 | `./gradlew :versions:fabric-26.4:runClientGameTest` |
+| 1.21.8 | `./gradlew :fabric-1.21.8:runClientGameTest` |
 
 Unset `JAVA_HOME` before the first Gradle command. The wrapper pins the daemon to Java 25 in `gradle/gradle-daemon-jvm.properties` and downloads that JDK on a fresh machine. A `JAVA_HOME` that points at Java 21 stops the 26.x clients before the game starts.
 

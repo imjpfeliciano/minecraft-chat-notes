@@ -8,6 +8,18 @@
   <strong>Personal chat snippet library for Fabric</strong> — save <code>&</code>-coloured messages, copy them, or drop them into chat without auto-sending.
 </p>
 
+<p align="center">
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/build.yml">
+    <img src="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status" />
+  </a>
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/release.yml">
+    <img src="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/release.yml/badge.svg" alt="Release status" />
+  </a>
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/releases">
+    <img src="https://img.shields.io/github/v/release/imjpfeliciano/minecraft-notes-to-clipboard?logo=github&label=release" alt="Latest release" />
+  </a>
+</p>
+
 A client-only Fabric mod for Minecraft **1.21.8**, **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, **26.3**, and **26.4**. It keeps a personal library of chat snippets (typically messages with `&`-style color codes generated elsewhere) so you can **Copy** one to the system clipboard or **Use** it, which opens the chat box with the text already filled in, ready for you to review and send.
 
 The mod never needs to be installed on a server, sends nothing over the network by itself, and never modifies the text you stored.
@@ -88,10 +100,18 @@ These are the exact versions the project is built against. Check [fabricmc.net/d
 ./gradlew :versions:fabric-26.2:runClient # launches a 26.2 dev client
 ./gradlew :versions:fabric-26.3:runClient # launches a 26.3 dev client
 ./gradlew :versions:fabric-26.4:runClient # launches a 26.4 dev client
+./gradlew :fabric-1.21.11:runClientGameTest       # client tests on 1.21.11
+./gradlew :versions:fabric-26.1:runClientGameTest # client tests on 26.1
+./gradlew :versions:fabric-26.2:runClientGameTest # client tests on 26.2
+./gradlew :versions:fabric-26.3:runClientGameTest # client tests on 26.3
+./gradlew :versions:fabric-26.4:runClientGameTest # client tests on 26.4
+./gradlew :fabric-1.21.8:runClientGameTest        # client tests on 1.21.8
 ```
 
 Jars land in `versions/<module>/build/libs/`, named `ChatNotes-<Loader>-mc<minecraft_version>-v<mod_version>.jar` (for example `ChatNotes-Fabric-mc1.21.11-v0.1.1.jar`). A release uses the version entered in the workflow.
 The dev client writes its game files to `versions/<module>/run/`, which is git-ignored.
+
+Client tests boot a real client, join a fresh flat world, and drive the screens. The sources live in `shared/gametest`, and every version compiles that same tree. A run writes `versions/<module>/run/clientGameTest` and leaves the playtest library alone. `build` compiles the tests and does not launch the client. Unset `JAVA_HOME` first if it points at Java 21; that stops the 26.x clients before the game starts.
 
 ## Layout
 

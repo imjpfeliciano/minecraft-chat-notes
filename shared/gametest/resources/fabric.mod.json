@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "chatnotes-test",
+  "version": "1.0.0",
+  "name": "Chat Notes client tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.imjpfeliciano.chatnotes.test.OpenNotesClientTest",
+      "com.imjpfeliciano.chatnotes.test.GroupsClientTest",
+      "com.imjpfeliciano.chatnotes.test.NotesClientTest",
+      "com.imjpfeliciano.chatnotes.test.ToolbarClientTest",
+      "com.imjpfeliciano.chatnotes.test.MoveNotesClientTest",
+      "com.imjpfeliciano.chatnotes.test.ReorderNotesClientTest",
+      "com.imjpfeliciano.chatnotes.test.SearchNotesClientTest"
+    ]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "*",
+    "fabric-api": "*",
+    "chatnotes": "*"
+  }
+}

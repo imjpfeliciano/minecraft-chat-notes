@@ -31,6 +31,35 @@ loom {
 	}
 }
 
+// The shared client tests. Their game directory stays out of the playtest library.
+// Server game tests stay off: this mod has no dedicated server, and the EULA flag stays off with them.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "chatnotes-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+sourceSets.gametest {
+	java.setSrcDirs(["$repoRoot/shared/gametest/java"])
+	resources.setSrcDirs(["$repoRoot/shared/gametest/resources"])
+}
+
+afterEvaluate {
+	def clientGameTest = loom.runs.findByName("clientGameTest")
+	if (clientGameTest == null) {
+		throw new GradleException("Loom did not create the clientGameTest run")
+	}
+	// Relative to this module. An absolute path gets prefixed again and lands outside run/.
+	clientGameTest.runDir = "run/clientGameTest"
+}
+
+tasks.named("check") {
+	dependsOn("compileGametestJava")
+}
+
 // Compiled again here, against 1.21.8, rather than consumed as a jar. The screens live in
 // their own tree: 1.21.9 replaced the widget input and text-rendering API that mc121 uses.
 sourceSets.main {
