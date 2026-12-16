@@ -1,4 +1,6 @@
 # Build every supported version on pull requests, and on main after a merge.
+# Each version job then launches that version's client game tests. `build` itself
+# still only compiles them. The runner has no display, so the client step uses xvfb.
 # The Gradle daemon is Java 25 for every job: configuring the 26.x modules applies
 # Loom 1.19, which refuses to resolve on a Java 21 daemon. Every job installs
 # both 21 and 25, because the root build configures every module.
@@ -11,7 +13,8 @@
 #   twice, as one push run and one pull_request run seconds apart, which doubled
 #   the requests for no extra coverage.
 # - concurrency cancels a superseded run when a branch is pushed again.
-# - max-parallel caps how much of the matrix resolves at the same moment.
+# - max-parallel is 2. Each version job resolves the build, then resolves again
+#   for the client launch, so three at once is enough to draw a 429.
 
 name: build
 # Prose, screenshots, and agent rules cannot change a jar, and one matrix run costs six
@@ -50,23 +53,29 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: true
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         include:
           - module: core
             task: :core:test
           - module: fabric-1.21.8
             task: :fabric-1.21.8:build
+            clientTest: :fabric-1.21.8:runClientGameTest
           - module: fabric-1.21.11
             task: :fabric-1.21.11:build
+            clientTest: :fabric-1.21.11:runClientGameTest
           - module: fabric-26.1
             task: :versions:fabric-26.1:build
+            clientTest: :versions:fabric-26.1:runClientGameTest
           - module: fabric-26.2
             task: :versions:fabric-26.2:build
+            clientTest: :versions:fabric-26.2:runClientGameTest
           - module: fabric-26.3
             task: :versions:fabric-26.3:build
+            clientTest: :versions:fabric-26.3:runClientGameTest
           - module: fabric-26.4
             task: :versions:fabric-26.4:build
+            clientTest: :versions:fabric-26.4:runClientGameTest
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
@@ -105,6 +114,43 @@ jobs:
             echo "Maven Central returned 429 (attempt ${attempt}). Retrying in ${wait}s."
             sleep "$wait"
           done
+      # The dev client needs a display and a software renderer. 1.21.x is OpenGL;
+      # 26.x is Vulkan. 26.3 and 26.4 talk to the window through SDL, which follows
+      # the X display xvfb-run sets when SDL_VIDEODRIVER is x11.
+      - name: client game tests
+        if: matrix.clientTest
+        env:
+          SDL_VIDEODRIVER: x11
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri libxcursor1 libxi6 libxxf86vm1 libxrandr2
+          set +e
+          log=$(mktemp)
+          for attempt in 1 2 3; do
+            xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ${{ matrix.clientTest }} 2>&1 | tee "$log"
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -q "Too Many Requests" "$log"; then
+              exit "$status"
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            wait=$((attempt * 30))
+            echo "Maven Central returned 429 (attempt ${attempt}). Retrying in ${wait}s."
+            sleep "$wait"
+          done
+      - name: capture client test logs
+        if: failure() && matrix.clientTest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.module }}-client-game-test
+          if-no-files-found: ignore
+          path: |
+            versions/${{ matrix.module }}/run/clientGameTest/logs/**
+            versions/${{ matrix.module }}/run/clientGameTest/crash-reports/**
       - name: capture build artifacts
         if: matrix.module != 'core'
         uses: actions/upload-artifact@v4

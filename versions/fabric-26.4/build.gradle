@@ -56,6 +56,11 @@ afterEvaluate {
 	}
 	// Relative to this module. An absolute path gets prefixed again and lands outside run/.
 	clientGameTest.runDir = "run/clientGameTest"
+	// GitHub Actions has no display. The dev client still starts; xvfb-run in the
+	// workflow supplies one. The network synchronizer races on that runner.
+	if (System.getenv("CI") != null) {
+		clientGameTest.vmArg("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+	}
 }
 
 tasks.named("check") {
