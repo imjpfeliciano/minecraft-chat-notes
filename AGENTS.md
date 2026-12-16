@@ -32,6 +32,41 @@ Keep version-independent logic in `core/`. It has no Minecraft imports and is co
 
 26.1 through 26.4 compile the same `shared/mc26` tree, but mouse, keyboard, and the render entry points differ. When a change touches any of those, playtest each client before the next. `unset JAVA_HOME` first so the Gradle daemon is Java 25.
 
+## Testing locally
+
+There is no automated UI test. Each supported version is a Gradle dev client, launched from the repo root, one client at a time.
+
+Unset `JAVA_HOME` before the first Gradle command. The wrapper pins the daemon to Java 25 in `gradle/gradle-daemon-jvm.properties` and downloads that JDK on a fresh machine. A `JAVA_HOME` that points at Java 21 stops the 26.x clients before the game starts.
+
+Version-independent logic, with no Minecraft on the classpath:
+
+```bash
+./gradlew :core:test
+```
+
+Dev clients:
+
+| Version | Command | Screen tree |
+|---|---|---|
+| 1.21.11 | `./gradlew :fabric-1.21.11:runClient` | `shared/mc121` |
+| 26.1 | `./gradlew :versions:fabric-26.1:runClient` | `shared/mc26` |
+| 26.2 | `./gradlew :versions:fabric-26.2:runClient` | `shared/mc26` |
+| 26.3 | `./gradlew :versions:fabric-26.3:runClient` | `shared/mc26` |
+| 26.4 | `./gradlew :versions:fabric-26.4:runClient` | `shared/mc26` |
+| 1.21.8 | `./gradlew :fabric-1.21.8:runClient` | `shared/mc1218` |
+
+1.21.8 and 1.21.11 are included builds, so their tasks have no `:versions:` prefix. 26.1 through 26.4 are subprojects of the root build.
+
+Which clients to play:
+
+- A behaviour change starts on 1.21.11. Play that client until it works, then play 26.4 for the `shared/mc26` copy, then play 1.21.8.
+- A change to mouse, keyboard, rendering, or opening a screen also needs 26.1, 26.2, and 26.3. Those four compile one screen tree, and their input and render entry points differ. Play each client before the next.
+- An input change stays unfinished until 1.21.8 has been played. That client is the only pre-1.21.9 tree.
+
+In the client, create or open a world and press **K** (Controls → Miscellaneous). The title screen ignores the key. An empty library seeds one demo note. Walk the list, search, groups, the editor, Copy, and Use. Use opens chat with the stored text filled in and leaves the message unsent. Double-click a row and confirm it does the same.
+
+Each client writes its game directory to `versions/<module>/run/`, including `config/chatnotes/notes.json`. Those directories are git-ignored, and each version keeps its own library.
+
 ## Formatting toolbar
 
 The played editor is the screens, not the first sketch in `plans/Chat Notes Formatting Toolbar Plan.md`. Three agent rules hold the contract:
