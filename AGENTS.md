@@ -32,6 +32,12 @@ Keep version-independent logic in `core/`. It has no Minecraft imports and is co
 
 26.1 through 26.4 compile the same `shared/mc26` tree, but mouse, keyboard, and the render entry points differ. When a change touches any of those, playtest each client before the next. `unset JAVA_HOME` first so the Gradle daemon is Java 25.
 
+## Store listing
+
+`media/STORE_DESCRIPTION.md` names the published jar for each Minecraft version, once in the English table and once in the Spanish table. The release workflow rewrites the version suffix on those names in the same commit that bumps `mod_version`. Leave the suffix alone when cutting a release. Actions → release → enter the version is the whole bump.
+
+A new version module needs one new row in each table before the first release that builds it. Copy a neighbouring row. The label is what a player sees, so a jar shared by several game patches says so: the 26.1 row is `26.1, 26.1.1, 26.1.2`. The jar cell is `ChatNotes-Fabric-mc<minecraft_version>-v<current mod_version>.jar`, with `minecraft_version` from that module's `gradle.properties`. The workflow fails the release if any module's jar name is missing from the file. Later releases only replace the version suffix.
+
 ## Testing locally
 
 There is no automated UI test. Each supported version is a Gradle dev client, launched from the repo root, one client at a time.
