@@ -8,6 +8,18 @@
   <strong>Personal chat snippet library for Fabric</strong> — save <code>&</code>-coloured messages, copy them, or drop them into chat without auto-sending.
 </p>
 
+<p align="center">
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/build.yml">
+    <img src="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status" />
+  </a>
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/release.yml">
+    <img src="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/actions/workflows/release.yml/badge.svg" alt="Release status" />
+  </a>
+  <a href="https://github.com/imjpfeliciano/minecraft-notes-to-clipboard/releases">
+    <img src="https://img.shields.io/github/v/release/imjpfeliciano/minecraft-notes-to-clipboard?logo=github&label=release" alt="Latest release" />
+  </a>
+</p>
+
 A client-only Fabric mod for Minecraft **1.21.8**, **1.21.11**, **26.1** (including 26.1.1 and 26.1.2), **26.2**, **26.3**, and **26.4**. It keeps a personal library of chat snippets (typically messages with `&`-style color codes generated elsewhere) so you can **Copy** one to the system clipboard or **Use** it, which opens the chat box with the text already filled in, ready for you to review and send.
 
 The mod never needs to be installed on a server, sends nothing over the network by itself, and never modifies the text you stored.
